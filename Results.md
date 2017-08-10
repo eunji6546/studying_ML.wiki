@@ -1,3 +1,7 @@
+# 0. 해야할 것 
+- GO term 적용
+- Pearson, RMSE mean 값 
+
 # 1. Test gene set구성 
  * Regression model을 KNN을 쓴 것과 RandomForest를 쓴 것
  * target protein이 있는 것과 없는 것 
@@ -18,9 +22,11 @@ Pearson 은 scipy.stats.pearsonr(), RMSE는 np.sqrt(np.mean(np.square(~))) 사�
 
 # 2. 결과 비교 (데이터가 너무 길어서 뒤에 붙입니다.) 
 
+- 일단 Pearson 값이 0.6을 넘는게 하나도 없습니다.. 
+
 - many gene-> one target 에서 NDRG1 은 꾸준이 0.5를 넘는 편이나 많아야 0.58-59 선 
 - KNN 보다 RandomForestRegressor이 근소하게 Pearson 이 높게 나오는 편 
-- 아직 GO term 적용은 안해보았지만 크게 의미 있는 값이 보이지는 않습니다.ㅠㅠ 
+- 아직 GO term 적용은 안해보았지만 크게 의미 있는 값이 나오리라고 기대되지는 않습니다. ㅠㅠ  
 
 # 3. 결과 데이터 
 ## Gene 1개의 cna, rna -> protein & without Patients
