@@ -19,7 +19,8 @@ Pearson 은 scipy.stats.pearsonr(), RMSE는 np.sqrt(np.mean(np.square(~))) 사�
 # 2. 결과 비교 (데이터가 너무 길어서 뒤에 붙입니다.) 
 
 - many gene-> one target 에서 NDRG1 은 꾸준이 0.5를 넘는 편이나 많아야 0.58-59 선 
-
+- KNN 보다 RandomForestRegressor이 근소하게 Pearson 이 높게 나오는 편 
+- 아직 GO term 적용은 안해보았지만 크게 의미 있는 값이 보이지는 않습니다.ㅠㅠ 
 
 # 3. 결과 데이터 
 ## Gene 1개의 cna, rna -> protein & without Patients
@@ -240,7 +241,48 @@ SMC1A_protein :: Pearson 0.454754 NRMSE 0.113483 RMSE 0.092864<br />
 ### 와 위의 각각 gene의 coexpressed genes들 
 
 
-> result 
+> test(['PIK3CA', 'APPL1', 'PIK3R3', 'PIK3R1' ,'PIK3R2'])<br />
+test(['TP53','RFWD2','MYB','MDM2','MDM4','PML'])<br />
+test(['CDH1','EGFR','PTPRM','CTNNB1'])<br />
+test(['GATA3','NR2F2','JUNB'])<br />
+test(['MAP3K1','HRAS','MAP2K4','CDC42'])<br />
+test(['SYNE1','SUN1','SUN2','SYNE2','NDE1','TERF2'])<br />
+둘다 의미없이 낮다 (0.3근처) <br />
+test(['MYC','MAX','BCAT1','DDX18','MINA','ETV3'])<br />
+===  KNN & many genes - one target ===== <br />
+MYC_protein :: Pearson 0.466967 NRMSE 0.370703 RMSE 0.260127<br />
+MAX_protein :: Pearson 0.410255 NRMSE 0.518634 RMSE 0.547322<br />
+BCAT1_protein :: Pearson 0.367541 NRMSE 0.444220 RMSE 0.716398<br />
+DDX18_protein :: Pearson 0.470053 NRMSE 0.362593 RMSE 0.153554<br />
+MINA_protein :: Pearson 0.476109 NRMSE 0.225549 RMSE 0.134297<br />
+ETV3_protein :: Pearson 0.465409 NRMSE 0.521920 RMSE 1.067980<br />
+===  RAND FOREST & many genes - one target ===== <br />
+MYC_protein :: Pearson 0.463947 NRMSE 0.379403 RMSE 0.322111<br />
+MAX_protein :: Pearson 0.481129 NRMSE 0.476890 RMSE 0.529193<br />
+BCAT1_protein :: Pearson 0.341051 NRMSE 0.504599 RMSE 0.748867<br />
+DDX18_protein :: Pearson 0.463685 NRMSE 0.379216 RMSE 0.202458<br />
+MINA_protein :: Pearson 0.471302 NRMSE 0.228135 RMSE 0.127544<br />
+ETV3_protein :: Pearson 0.267283 NRMSE 0.518362 RMSE 1.021363<br />
+test(['COX6C','COX7B','COX7C','COX6B1','COX6A1','COX5A'])<br />
+test(['RAD21','STAG1','STAG2','SMC3','SMC1A'])<br />
+test(['EXT1','EXT2','OSTF1','KIF2C'])<br />
+KNN, RF 다 의미 없다. <br />
+test(['NDRG1','ANXA5','CNDP2','MAOA','NDRG3','NDRG4'])<br />
+===  KNN & many genes - one target ===== <br />
+NDRG1_protein :: Pearson 0.438434 NRMSE 0.348972 RMSE 0.647501<br />
+ANXA5_protein :: Pearson 0.376164 NRMSE 0.355647 RMSE 0.275991<br />
+CNDP2_protein :: Pearson 0.409832 NRMSE 0.293390 RMSE 0.204916<br />
+MAOA_protein :: Pearson 0.324928 NRMSE 0.407290 RMSE 0.987109<br />
+NDRG3_protein :: Pearson 0.421845 NRMSE 0.324183 RMSE 0.228089<br />
+NDRG4_protein :: Pearson 0.419064 NRMSE 0.322808 RMSE 1.000689<br />
+===  RAND FOREST & many genes - one target ===== <br />
+NDRG1_protein :: Pearson 0.418633 NRMSE 0.360345 RMSE 0.639398<br />
+ANXA5_protein :: Pearson 0.385741 NRMSE 0.331285 RMSE 0.280445<br />
+CNDP2_protein :: Pearson 0.409135 NRMSE 0.312275 RMSE 0.251313<br />
+MAOA_protein :: Pearson 0.413136 NRMSE 0.421671 RMSE 0.942804<br />
+NDRG3_protein :: Pearson 0.404348 NRMSE 0.310548 RMSE 0.206332<br />
+NDRG4_protein :: Pearson 0.412978 NRMSE 0.386460 RMSE 1.017523<br />
+
 
 ## Gene group의 cna, ran-> Gene group의 proteins & without Patients
 
@@ -397,13 +439,84 @@ RF : from 0.14-0.35
 KNN : 거의 0.4이상 <br />
 RF : from 0.25-0.42 
 
-> result 
 
 ## Gene group의 cna, ran-> Gene group의 proteins & WITH Patients
 
 ### selected_genes = ['PIK3CA', 'TP53', 'CDH1','GATA3', 'MAP3K1','SYNE1','MYC',"RAD21","EXT1","CCND1","NDRG1","COX6C"](breast cancer에서 보편적으로(?) mutated 되는 gene 상위 10개 + breast cancer에서 CNA gene 상위 10개) <br />
-> result 
+> ===  KNN & many genes - many targets ===== <br />
+PIK3CA_protein :: Pearson -0.044027 NRMSE 0.566810 RMSE 0.630281<br />
+TP53_protein :: Pearson 0.216574 NRMSE 0.838293 RMSE 0.448913<br />
+CDH1_protein :: Pearson 0.340320 NRMSE 1.147192 RMSE 0.453876<br />
+GATA3_protein :: Pearson 0.545411 NRMSE 0.833586 RMSE 0.439437<br />
+MAP3K1_protein :: Pearson 0.252824 NRMSE 0.593621 RMSE 0.450386<br />
+SYNE1_protein :: Pearson 0.549092 NRMSE 0.400339 RMSE 0.227397<br />
+MYC_protein :: Pearson 0.125098 NRMSE 0.662568 RMSE 0.901312<br />
+RAD21_protein :: Pearson 0.382892 NRMSE 0.588121 RMSE 0.222409<br />
+EXT1_protein :: Pearson 0.166401 NRMSE 0.934800 RMSE 0.295969<br />
+CCND1_protein :: Pearson 0.431973 NRMSE 0.346127 RMSE 0.226156<br />
+NDRG1_protein :: Pearson 0.548727 NRMSE 0.283054 RMSE 0.208426<br />
+COX6C_protein :: Pearson 0.252356 NRMSE 0.762768 RMSE 0.514868<br />
+===  RAND FOREST & many genes - many targets ===== <br />
+PIK3CA_protein :: Pearson -0.207905 NRMSE 0.546960 RMSE 0.618562<br />
+TP53_protein :: Pearson 0.179235 NRMSE 0.976713 RMSE 0.483544<br />
+CDH1_protein :: Pearson 0.186863 NRMSE 0.923664 RMSE 0.204468<br />
+GATA3_protei :: Pearson 0.446178 NRMSE 0.841783 RMSE 0.513931<br />
+MAP3K1_protein :: Pearson 0.272465 NRMSE 0.493219 RMSE 0.462699<br />
+SYNE1_protein :: Pearson 0.590881 NRMSE 0.388465 RMSE 0.168017<br />
+MYC_protein :: Pearson -0.027278 NRMSE 0.633882 RMSE 0.988487<br />
+RAD21_protein :: Pearson 0.546507 NRMSE 0.578021 RMSE 0.217783<br />
+EXT1_protein :: Pearson 0.338952 NRMSE 0.985463 RMSE 0.327217<br />
+CCND1_protein :: Pearson 0.492035 NRMSE 0.480030 RMSE 0.363063<br />
+NDRG1_protein :: Pearson 0.551133 NRMSE 0.347397 RMSE 0.169371<br />
+COX6C_protein :: Pearson -0.150397 NRMSE 0.859215 RMSE 0.708306<br />
+
 
 ### 와 위의 각각 gene의 coexpressed genes들 
 
-> result 
+> test(['PIK3CA', 'APPL1', 'PIK3R3', 'PIK3R1' ,'PIK3R2’]) <br />
+test(['TP53','RFWD2','MYB','MDM2','MDM4','PML']) <br />
+test(['CDH1','EGFR','PTPRM','CTNNB1']) <br />
+test(['GATA3','NR2F2','JUNB'])  가타3만 영쩜사  <br />
+test(['MAP3K1','HRAS','MAP2K4','CDC42'])  <br />
+test(['SYNE1','SUN1','SUN2','SYNE2','NDE1','TERF2’]) <br />
+KNN, RF 다 의미 없다. <br />
+test(['MYC','MAX','BCAT1','DDX18','MINA','ETV3']) KNN 0.3근처…  <br />
+===  RAND FOREST & many genes - many targets ===== <br />
+MYC_protein :: Pearson 0.458622 NRMSE 0.419374 RMSE 0.338492<br />
+MAX_protein :: Pearson 0.470027 NRMSE 0.480303 RMSE 0.583425<br />
+BCAT1_protein :: Pearson 0.262970 NRMSE 0.470450 RMSE 0.768128<br />
+DDX18_protein :: Pearson 0.459660 NRMSE 0.410337 RMSE 0.217280<br />
+MINA_protein :: Pearson 0.473134 NRMSE 0.285873 RMSE 0.137461<br />
+ETV3_protein :: Pearson 0.357205 NRMSE 0.601453 RMSE 1.039812<br />
+test(['COX6C','COX7B','COX7C','COX6B1','COX6A1','COX5A'])  <br />
+test(['RAD21','STAG1','STAG2','SMC3','SMC1A'])  <br />
+test(['EXT1','EXT2','OSTF1','KIF2C’]) <br />
+test(['CCND1','CDK4','RB1','TFDP1','CDK6’]) <br />
+test(['NDRG1','ANXA5','CNDP2','MAOA','NDRG3','NDRG4'])  <br />
+KNN, RF 다 의미 없다. <br /> 
+===  KNN & many genes - many targets ===== <br />
+PIK3CA_protein :: Pearson -0.044027 NRMSE 0.566810 RMSE 0.630281<br />
+TP53_protein :: Pearson 0.216574 NRMSE 0.838293 RMSE 0.448913<br />
+CDH1_protein :: Pearson 0.340320 NRMSE 1.147192 RMSE 0.453876<br />
+GATA3_protein :: Pearson 0.545411 NRMSE 0.833586 RMSE 0.439437<br />
+MAP3K1_protein :: Pearson 0.252824 NRMSE 0.593621 RMSE 0.450386<br />
+SYNE1_protein :: Pearson 0.549092 NRMSE 0.400339 RMSE 0.227397<br />
+MYC_protein :: Pearson 0.125098 NRMSE 0.662568 RMSE 0.901312<br />
+RAD21_protein :: Pearson 0.382892 NRMSE 0.588121 RMSE 0.222409<br />
+EXT1_protein :: Pearson 0.166401 NRMSE 0.934800 RMSE 0.295969<br />
+CCND1_protein :: Pearson 0.431973 NRMSE 0.346127 RMSE 0.226156<br />
+NDRG1_protein :: Pearson 0.548727 NRMSE 0.283054 RMSE 0.208426<br />
+COX6C_protein :: Pearson 0.252356 NRMSE 0.762768 RMSE 0.514868<br />
+===  RAND FOREST & many genes - many targets ===== <br />
+PIK3CA_protein :: Pearson -0.207905 NRMSE 0.546960 RMSE 0.618562<br />
+TP53_protein :: Pearson 0.179235 NRMSE 0.976713 RMSE 0.483544<br />
+CDH1_protein :: Pearson 0.186863 NRMSE 0.923664 RMSE 0.204468<br />
+GATA3_protei :: Pearson 0.446178 NRMSE 0.841783 RMSE 0.513931<br />
+MAP3K1_protein :: Pearson 0.272465 NRMSE 0.493219 RMSE 0.462699<br />
+SYNE1_protein :: Pearson 0.590881 NRMSE 0.388465 RMSE 0.168017<br />
+MYC_protein :: Pearson -0.027278 NRMSE 0.633882 RMSE 0.988487<br />
+RAD21_protein :: Pearson 0.546507 NRMSE 0.578021 RMSE 0.217783<br />
+EXT1_protein :: Pearson 0.338952 NRMSE 0.985463 RMSE 0.327217<br />
+CCND1_protein :: Pearson 0.492035 NRMSE 0.480030 RMSE 0.363063<br />
+NDRG1_protein :: Pearson 0.551133 NRMSE 0.347397 RMSE 0.169371<br />
+COX6C_protein :: Pearson -0.150397 NRMSE 0.859215 RMSE 0.708306<br />
