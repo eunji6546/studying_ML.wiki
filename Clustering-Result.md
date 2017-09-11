@@ -15,6 +15,8 @@ Nan 을 0 으로 채웠다.
 
 [KMeans Document](http://scikit-learn.org/stable/modules/generated/sklearn.cluster.KMeans.html) 
 
+먼저 can 기준으로 클러스터링 해보았다. 
+
 여러번 돌려보니 환자 A0CM과 A0T3이 대체로 각각 다른 클러스터에 들어있었고 이들을 기준으로 
 
 클러스터링을 5번 반복했을 때 비슷한 환자들끼리 클러스터링 되는지 확인해보았다. 
@@ -52,9 +54,16 @@ K Means 로 labeling 한 값들과 .csv 파일 안의 카테고리들을 넣고 
 * 이걸 일단 넣고 돌려본다면..? 
 
 
+* cna only, rna only, cna+rna 로 clustering 하고 
+(일단 다섯번 반복하고 의미있는지 살펴보는건 안함) 
+.corr 해보니 rna-pam50 와 rna only 일때 0.766642, cna+rna 일때 -0.819373 
+
+
+
+
+
 ## Further 
 
 http://scikit-learn.org/stable/modules/clustering.html
-
 
 
