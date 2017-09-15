@@ -4,9 +4,32 @@
 
 ## Data 
 
+clustering을 환자 별 
+
+- cna only(77 rows × 16885 columns)
+- rna only(77 rows × 16885 columns)
+- cna+rna(77 rows × 32000 columns) 
+
+로 구성
+
+ex)               A1BG.      A2M.       A2ML1.    .... 
+
+TCGA-A2-A0CM -1.381720.  -0.61473.    7.555057	
+
+TCGA-A2-A0D2	
+
+TCGA-A2-A0EQ	
+
+
 Nan 을 0 으로 채웠다. 
 
 ## K-means clustering 
+
+k 개의 클러스터로 나뉨을 정해주면, 랜덤 혹은 init으로 넣어 준 방식으로 초기 중심 값을 정하고, 그에 가까이 있는 점들을 cluster로 가정하고, 
+
+그 클러스터들의 평균과 중심 값이 다르면 평균 값을 기준으로 클러스터링 하는 과정을 통해 클러스터링 하는 방법. 
+
+
 
 환자 수가 적어 2가지 클러스터로만 나누기로 했다. 
 
@@ -14,6 +37,9 @@ Nan 을 0 으로 채웠다.
      km = KMeans(n_clusters = num_clusters, init='k-means++')
 
 [KMeans Document](http://scikit-learn.org/stable/modules/generated/sklearn.cluster.KMeans.html) 
+
+
+
 
 먼저 can 기준으로 클러스터링 해보았다. 
 
@@ -55,7 +81,8 @@ K Means 로 labeling 한 값들과 .csv 파일 안의 카테고리들을 넣고 
 
 
 * cna only, rna only, cna+rna 로 clustering 하고 
-(일단 다섯번 반복하고 의미있는지 살펴보는건 안함) 
+(일단 다섯번 반복하고 의미있는지 살펴보는건 안함) -> 해봤는데 엄청 균일하게 나옴. 
+
 .corr 해보니 rna-pam50 와 rna only 일때 0.766642, cna+rna 일때 -0.819373 
 
 
@@ -65,5 +92,4 @@ K Means 로 labeling 한 값들과 .csv 파일 안의 카테고리들을 넣고 
 ## Further 
 
 http://scikit-learn.org/stable/modules/clustering.html
-
 
