@@ -53,4 +53,40 @@ missing value 에 대해서는
 
 - Brier score : measures the accuracy of probabilistic prediction. larger score indicates higher inaccuracy. 
 
-ING 
+### Functional analysis
+2가지 survival risk subtypes of TCGA HCC samples 사이의 characteristic를 이해하기 위해 여러가지로 분석해봄 
+
+- TP53 mutation analysis: TP53 gene의 somatic mutation frequency distributions. performed Fisher’s test on TP53 mutation between two survival risk groups. 
+
+- Clinical covariate analysis : Fisher’s exact tests 로 combined Cox-PH model with survival risk classification and clinical data와 only clinical data 만을 가지고 Cox-PH model 만든 것을 비교 ( @@ <= 왜지..) 
+
+- Differential Expression : 2 subtypes 사이에 differential expression gene을 찾기위해 analyze. (발현량 차이가 있는 gene을 찾기위해 인 것 같음). Used DESeq2 package to identify the differential gene and miRNA expression between the 2 subtypes (false discovery rate, or FDR <0.05). log2 fold change greater than 1 as filtering for mRNA/miRNA. ... 뒤에 내용은 도저히 모르겠어요 ㅠㅠ @@ 
+
+- Enriched pathway analysis : upregulated and downregulated genes 를 DAVID를 이용해 KEGG(pathway database)를 바탕으로 pathway analysis. We used a p-value threshold of 0.10 to consider a pathway significant
+
+## Result 
+
+### Two differential survival subtypes are identified in TCGA multi-omics HCC data
+- 2개의 cluster로 나누는게 좋았다 : 앞서 autoencoder에서 설명되었던 bottleneck layer 에서 feature selection, K-means clustering을 했을 때, silhouette index and the Calinski-Harabasz criterion 값이 K=2일때 가장 높았고 survival curve 도 2개의 서브 클러스터로 나뉘는 모습을 보였음. (사진) 두 개로 clustering 되도록 하는 SVM classification model 을 60/40으로 CV했을때 C-index로 accuracy를, Brier score로 에러를 계산해보았는데, training data에서 high C-index (0.70±0.04), low brier score (0.19±0.01), and significant average log-rank p-value (0.001) on survival difference, 3-omics held-out testing data에 대해서도 C-index=0.69±0.08, Brier score=0.20±0.02, and average survival p-value=0.005 로 비슷하게 나왔다. multi-omics모델을 하나의 omic set에 대해서만 테스트 해보았을때도 꽤 괜찮은 결과가 나왔다. (표) 
+- PCA보다 AutoEncoder가 더 좋았다. 
+- Model 을 만드는데 있어서도 single omics DL model보다 multi-omics 일때가 CV상으로 더 좋았다. 
+
+### The survival subtypes are robustly validated in five independent cohorts
+- 5가지 cohort 에 대해 validation 해보았는데 good C-index, low Brier error rate and significant log-rank p-values.  샘플 수가 적은 코홋에 대해서도 높은 c-index가 나왔고, resampling 후에 p-value도 significant 했다. 
+(테이블2) 
+
+### Adding clinical information does not improve DL-based multi-omics model
+- only clinical feature만 사용해 survival prediction 을 해보았을 때 poor performance. 
+- k means clustering 하기 전에 clinical features를 더하고 진행해보았을 때에도 not better이었다. 
+(테이블3)
+- 따라서 clinical features가 없어도 multi-omics model performs well. 
+
+### Associations of survival-subgroups with clinical covariates
+- between the two survival subgroups and the clinical variables from TCGA cohort에 대해 Fisher’s exact test했을 때, 'grade'와 'stage'만 survival 과 associate 되어 있었다. 
+- HCC 는 HBC, HCV, and alcohol과 같은 요소들에 의해 악화되기 때문에, 이 risk factors로 subpopulation 을 만들어 각각에 대해 테스트 해보았음. 모든 risk factor categories에서 c-index는 높고 Brier scores 는 낮은 편이었음. p-value는 HCV infected patients(n=31)를 제외하고 significant했음. HCV infected patients의 p-value가 non-significant한것은 n이 작기 때문일 것. 
+(테이블4) 
+
+### Functional analysis of the survival-subgroups in TCGA HCC samples
+- two identified subtypes 사이의 differential gene expression을 찾기 위해 used DESeq2 package, apply the filter of log2 fold change >1 and FDR <0.05 => obtained 820 up-regulated and 530 down-regulated genes in the aggressive sub-cluster S1. 
+- 암 관련 유전자, 이전의 HCC연구 결과와 부합하는 subtype 이었다 : S1의 up-regulated genes에는 temness marker gene, EPCAM (P=5.7e-6), KRT19 (P=6.7e-15) and tumor marker BIRC5 (P=1.2e-13) genes가 포함되어있었고, 이전 HCC연구에서 보여진 expression 양상과 비슷한 18 genes (ADH1B, ALDOA, APOC3, CYP4F12, EPHX2, KHK, PFKFB3, PKLR, PLG, RGN, RGS2, RNASE4, SERPINC1, SLC22A7, SLC2A2, SPHK1, SULT2A1, TM4SF1)들도 포함되어있었다. 
+- Pathway관점에서도 잘 나뉜 subtype이었다 : 위의 differentially expressed genes를 이용해 KEGG pathway analysis 를 통해 pinpoint the pathways enriched in two subtypes. 결과는 different and almost disjoint pathway로 이 서브타입이 pathway level에서도 distinct subgroup임을 알 수 있음. (S1에서는 cancer related pathways, Wnt signaling pathway, PI3K-Akt signaling pathway etc가 많았고 S2에서는 metabolism related pathways including drug metabolism, amino acid and fatty acid metabolism etc가 많았다.) 
