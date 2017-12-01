@@ -16,7 +16,19 @@
 
 * CNN 
 
-  
+    CNN을 그래프 버전으로 바꾼 연구가 있었으나 large-scale classification problem에 쓰기에는 O(n^2)의 매트릴스 계산 때문에 스케일업이 힘들었음
+
+    SCNN(spectral graph CNN) - 이 논문의 approach 의 KEY COMPONENT. Chevyshev approximation technique로 efficiency를 향상시킴. 
+
+
+### 2-2. Relation reasoning 
+
+    Deepmind의 최근 RN사용 
+
+## 3. Methods 
+### 3-1. 
     
 
+  
+    
 
