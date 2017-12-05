@@ -1,7 +1,14 @@
 ## 1. Intro
 
-기존의 딥러닝 기술은 grid-like structure 라 Network Biology ( Any network that applies to biology ), network data를 다루지 못한다. 최근 그래프 기반의 딥러닝 기술이 등장했다. 이에 CNN 과 RN을 hybrid 한 novel한 모델을 제안한다. 
--> biological graph를 1)graph based CNN을 통해 capture localized patterns of associating gene하고 2) RN을 통해 1)에서 찾았던 패턴들 끼리의 relation 을 학습한다. 
+기존의 딥러닝 기술은 grid-like structure 라 Network Biology( Any network that applies to biology ) data를 다루지 못한다.
+
+최근 그래프 기반의 딥러닝 기술이 등장했다. 이에 CNN 과 RN을 hybrid 한 novel한 모델을 제안한다. 
+
+-> biological graph를 
+
+1) graph based CNN을 통해 capture localized patterns of associating gene하고 
+
+2) RN을 통해 1.에서 찾았던 패턴들 끼리의 relation 을 학습한다. 
 
 ## 2. Related Work 
 
@@ -16,42 +23,101 @@
 
 * CNN 
 
-    CNN을 그래프 버전으로 바꾼 연구가 있었으나 large-scale classification problem에 쓰기에는 O(n^2)의 매트릴스 계산 때문에 스케일업이 힘들었음
+    CNN을 그래프 버전으로 바꾼 선행 연구가 있었으나 O(n^2)의 매트릭스 연산으로 스케일업이 힘들어 large-scale classification problem에 적용이 힘듦
 
-    SCNN(spectral graph CNN) - 이 논문의 approach 의 KEY COMPONENT. Chevyshev approximation technique로 efficiency를 향상시킴. 
+    **SCNN(spectral graph CNN)** - 이 논문의 approach 의 KEY COMPONENT. Chevyshev approximation technique로 efficiency를 향상시킴. 
+
+
+      Spectral Graph Theory 
+
+      the study of the properties of a graph in relationship to the characteristic polynomial, eigenvalues, 
+      and eigenvectors of matrices associated with the graph, such as its adjacency matrix or Laplacian matrix.
+
 
 
 ### 2-2. Relation reasoning 
 
-    Deepmind의 최근 RN사용 
+Deepmind의 최근 RN을 modify 
 
 ## 3. Methods 
+![Fig2](https://github.com/eunji6546/studying_ML/blob/master/Reviews/graph_CNN_RN/그림2.png)
+
+1. (Fig2-A) graph convolution step to represent and capture the localized patterns of the graph nodes(genes) 
+2. (Fig2-B) 1로부터 얻은 gene sets 들 간의 complex association 을 학습하는 모델을 만듦 
+3. graph convolution layer의 representation과 RN layer를 merge
+
+![Denotes](https://github.com/eunji6546/studying_ML/blob/master/Reviews/graph_CNN_RN/참조8.jpeg)
+
 ### 3-1. Localized pattern representation by graph CNN
 
-sample p 에서의 graph signal(발현량)을 xp ∈ R^n 로 둔다. 
-Laplacian matrix L을 가지고 xp의 spectral localized pattern을 찾는데, 
-graph structure G(바이오 네트워크일듯.? @@)를 중심으로 L = D - A 로 얻을 수 있다. 여기서 D는 G의 weighted degree matrix이고, A 는 adjacency matrix이다. 
-이 graph Laplacian 'graph shift operator'(@@)라서 diverse patterns in graph signal processing을 찾을 수 있다.
+Laplacian matrix를 가지고 (TODO : 전체적인 흐름 간단히 설명) Laplacian matrix L을 가지고 xp의 spectral localized pattern을 찾는데,
+
+
+* Laplacian matrix L :  a matrix representation of a graph. The Laplacian matrix can be used to find many useful properties of a graph.
+    - L = D - A 
+    - graph structure G(ex, bio network)
+    - D = G의 weighted degree matrix
+    - A = G의 weighted adjacency matrix
+
+    ![Laplacian Example](https://github.com/eunji6546/studying_ML/blob/master/Reviews/graph_CNN_RN/참조7.png) 
+
+
+    - 이 graph Laplacian L은 'graph shift operator'(@@) 처럼 쓰일 수 있어서 can represent diverse patterns of the graph in graph signal processing을 찾을 수 있다.
  
-기본적으로 L과 그래프 시그널 x를 곱해 각 노드와 그 이웃들간의 signal 차이를 얻을 수 있다. 
+    - 기본적으로 L과 그래프 시그널 x(발현량)를 곱해 각 노드와 그 이웃들간의 signal 차이를 얻을 수 있다. 
 
-In addition, "graph convolution of signal x" 도 graph Laplacian으로 정의할 수 있다. 
-L을 eigenvalue decomposition하면 L = U ΛU^T  (https://www.utdallas.edu/~herve/Abdi-EVD2007-pretty.pdf 참조 - U는 노말라이즈된 아이젠 벡터의 매트릭스이고 Λ는 diagonal이 아이겐밸류인 매트릭스)이고 
-아래의 논문에 따르면 L은 모든 아이젠 밸류 >=0 인 symmetric positive semidefinite matrix 이기 때문에 아이젠 벡터 {ul}nl=1 는 a complete set of orthonormal eigenvectors이고, graph Fourier transform is defined as xˆ = U T x and inverse graph Fourier transform is defined as x = Uxˆ
-(https://arxiv.org/pdf/1606.09375.pdf - 를 완전히 읽어야 수식이나 의미를 이해할 수 있을 듯. )
-(수식1) 두 개의 인풋 시그널의 convolution 을 define하는 equation 으로 F와 F-1은 Fourier, inverse Fourier transform이다. 
-수식 1 을 푸리에 변환을 적용하면 
-(수식2) the element-wise Hadamard product and y(Λ) ∈R^n is a diagonal matrix diag([yhat(λ1), ..., yhat(λn)]).
-U는 인풋 그래프의 topology 에 의해 결정되기 때문에 only the matrix y(Λ) 만이 다양한 형태의 convolution filter를 결정하고, learnable parameters in graph convolution 으로 사용될 수 있다. graph convolution filter들 중 proposed method 는 polynomial parametrized filter는 (참조1)으로 K-hop neighboring nodes 의 localized signal patterns를 표현할 수 있도록 했다. 여기서 computational complexity가 O(n^2)를 Chebyshev expansion 으로 (참조2) (참조3) 으로 줄일 수 있다. 
-다시 수식 2에 이를 적용하면 (수식3)이고 전체 filtering operation 이 O(K|E|)밖에 요구되지 않으며 fully differentiable이라 backpropagation algorithm 으로 러닝할 수 있다. 
-또 이렇게 만들어진 Convolutional graph signal 을 pooling 한다.(by Graclus algorithm - Dhillon, Guan, and Kulis 2007). 몇가지 pooling strategies 중 average pooling 하였다. 
+* **Graph Convolution of Signal x.** 
 
-=> 뒤로 가서 잘 이해 안됨.. 한 샘플 샘플 차차 cov하고, 그 mean값 풀링이 민값 이하는 잘라내는건가?? @@ 
-=> 요약 : L이라는 그래프로 
+    In addition, "graph convolution of signal x" 도 graph Laplacian을 가지고 정의될 수 있다.
+ 
+    - Step 1 : L을 eigenvalue decomposition하면 L = U ΛU^T(1) 이고, L은 모든 아이젠 밸류가 >=0 으로 symmetric positive semidefinite matrix 이기 때문에 아이젠 벡터 ![](https://github.com/eunji6546/studying_ML/blob/master/Reviews/graph_CNN_RN/참조9.png) 는 a complete set of orthonormal eigenvectors이고(2), graph Fourier transform is defined as ![](https://github.com/eunji6546/studying_ML/blob/master/Reviews/graph_CNN_RN/참조10.png) and inverse graph Fourier transform is defined as ![](https://github.com/eunji6546/studying_ML/blob/master/Reviews/graph_CNN_RN/참조11.png)
+
+
+        ( 1: https://www.utdallas.edu/~herve/Abdi-EVD2007-pretty.pdf 참조 - U는 노말라이즈된 아이젠 벡터의 매트릭스이고 Λ는 diagonal이 아이겐밸류인 매트릭스) 
+
+        ( 2: https://math.stackexchange.com/questions/82467/eigenvectors-of-real-symmetric-matrices-are-orthogonal)
+        ( 3: https://arxiv.org/pdf/1606.09375.pdf - 를 완전히 읽어야 수식이나 의미를 이해할 수 있을 듯. )
+
+    - Step2 : Convolution theorem from signal processing domain to graph convolution 
+         ![수식1](https://github.com/eunji6546/studying_ML/blob/master/Reviews/graph_CNN_RN/수식1.png)
+
+         
+         두 개의 인풋 시그널의 convolution 을 define하는 equation 으로 F와 F-1은 Fourier, inverse Fourier transform이다. 
+
+         Graph Spectral domain에서 푸리에 변환은 정의되어있기 때문에 이렇게 그래프 컨벌루전을 유도할 수 있다. 
+         ![수식2](https://github.com/eunji6546/studying_ML/blob/master/Reviews/graph_CNN_RN/수식2.png)
+
+         - 동그라미는 the element-wise Hadamard product 
+         - y(Λ) ∈R^n is a diagonal matrix diag([yhat(λ1), ..., yhat(λn)]). 
+         - U는 인풋 그래프의 topology 에 의해 결정되기 때문에 only the matrix **y(Λ)** 만이 다양한 형태의 convolution filter를 결정하고, learnable parameters in graph convolution 으로 사용될 수 있다. graph convolution filter들 중 polynomial parametrized filter ![참조1](https://github.com/eunji6546/studying_ML/blob/master/Reviews/graph_CNN_RN/참조1.png) 가 이 논문에서 proposed method 였다. 이 filter는 K-hop neighboring nodes 의 localized signal patterns를 표현할 수 있도록 했다.    
+         - 여기서 computational complexity는 O(n^2)이다. 
+         - Chebyshev expansion : ![참조2](https://github.com/eunji6546/studying_ML/blob/master/Reviews/graph_CNN_RN/참조2.png) ![참조3](https://github.com/eunji6546/studying_ML/blob/master/Reviews/graph_CNN_RN/참조3.png) 으로 줄일 수 있다.
+
+         
+         - 좀 더 보기 쉬운 표기 ! (https://arxiv.org/pdf/1606.09375.pdf)
+          ![수식2-2](https://github.com/eunji6546/studying_ML/blob/master/Reviews/graph_CNN_RN/수식2-2.png) <br/>
+          두 시그널(gene expression 에 대한 vector)을 x,y라고 하면 graph convolution filter가 g-thetha 인 것.  
+          이 g-thetha를 polynomial parametrization 하면
+          ![수식2-3](https://github.com/eunji6546/studying_ML/blob/master/Reviews/graph_CNN_RN/수식2-3.png) <br/>
+          이 식도 U based multiplication때문에 O(n^2)이 소요되고, 이를 해결하기 위해 recursive formula - Chebyshev expansion d을 사용하면 
+          ![수식2-4](https://github.com/eunji6546/studying_ML/blob/master/Reviews/graph_CNN_RN/수식2-4.png) <br/>
+
+전체 filtering operation 이 O(K|E|)밖에 요구되지 않으며 fully differentiable이라 backpropagation algorithm 으로 러닝할 수 있다. 
+
+
+    - Step 3 : Convolutional graph signal 을 pooling 한다.(by Graclus algorithm - Dhillon, Guan, and Kulis 2007). pooling strategy는 average pooling이 가장 잘 나왔다.
+
+![CNN-pooling-ex](https://github.com/eunji6546/studying_ML/blob/master/Reviews/graph_CNN_RN/ahffk1.png) 
+
 
 ### 3-2. Learning relation between graph entities using relation network
 
-기존의 RN은 (수식4) 인풋이 오브젝트의 set으로 function f와 g로 구성된 MLP (참조4) 과 LSTM으로 만들어진 쿼리로 (참조5)
+기존의 RN은 
+![수식4](https://github.com/eunji6546/studying_ML/blob/master/Reviews/graph_CNN_RN/수식4.png) 
+ 인풋이 오브젝트의 set으로 function f와 g로 구성된 MLP 
+![참조4](https://github.com/eunji6546/studying_ML/blob/master/Reviews/graph_CNN_RN/참조4.png)
+과 LSTM으로 만들어진 쿼리로 
+![참조5](https://github.com/eunji6546/studying_ML/blob/master/Reviews/graph_CNN_RN/참조5.png)
 
 이 task에서 기존의 RN architecture를 쓰면, embedding query q도 없기 때문에 
 
