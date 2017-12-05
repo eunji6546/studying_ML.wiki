@@ -141,4 +141,4 @@ feature map 으로 클러스터링 한게 p-value smaller than 0.05로 잘 갈�
 
 ## 5. Conclusion 
 
-hybrid approach of relation network and graph convolution neural network can learn thecomplex molecular mechanisms underlying breast cancer cells
+hybrid approach of relation network and graph convolution neural network can learn thecomplex molecular mechanisms underlying breast cancer cells. Cooperative patterns of genes and their associations도 잘 학습하기 위해 고안된 method였고, molecular characteristic을 잘 잡아내었다. multiple heterogeneous data source로 확장하기 위해 multi-view learning and transfer learning으로 모델을 확장해볼 계획이다. 
