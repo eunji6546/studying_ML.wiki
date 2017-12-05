@@ -102,4 +102,43 @@ U는 인풋 그래프의 topology 에 의해 결정되기 때문에 only the mat
 
     - mini batch size = 100, learning_rate = 1e-3, L2 regularization coefficient = 5e-4
 
-## Results and Dataset 
+## 4. Results and Dataset 
+
+### 4-1. Dataset 
+
+- Gene list : RNA-seq based expression profiles of genes are extracted from TCGA breast cancer level 3 data. 총 57,292개의 gene 중 발현되지 않는 진 등을 빼고 4,303개의 cancel hallmark gene set 으로 골라내었다. 
+- Patient classification label : PAM50 (367 Luminal A, 295 Luminal B, 165 HER2, and 254 Basal-like)
+- Biological graph : STRING protein-protein interaction network. 
+
+### 4-2. Breast cancer subtype classification
+
+- Accuracy function : Y= real label, Yhat = predicted label, I is an indicator function. 
+    (수식7)
+- CV : monte-carlo cross validation ( K fold 와 달리 test set/training set을 매 번 "randomly" 고르는 것) 
+- training:validation = 90:10  
+- The accuracies were averaged over data splits. (@@) 
+
+### 4-3. Comparison of classification performance
+(표1) 
+
+- top 3 에서 learning 하는 동안 Peak Accuracy가 나왔다고 언급함 : 어떤 의미가 있는지 .. ???? (@@) 
+- 제일 낮은 GCNN + RN 과 proposed method와의 차이점은 수식 4(RN에서 모든 오브젝트 쌍을 고려한 것) 을 수식 5로 바꾸지 않았다는 점이다. 저자들은 이게 query가 없기 때문일 것으로 추측했고, 그래서 수식 5로 바꾼 접근이 성능 향상을 가져왔다고 생각했다. 
+
+### 4-4. Consistency of tSNE visualization and PAM50 subtype prognosis
+
+last convolution feature map 에 대한 tSNE plot을 그려 learned representation 이 환자들의 biological characteristic 을 반영하는지 확인해보았다. (그림4) 
+
+흥미로운 점은 이 플랏에 나타난 서브타입들의 순서가 보통 breast cancer의 예후의 안좋음 순서(?) 와 일치했다. It is a well-known fact in the breast cancer clinical domain that Basal-like subtype has the worst prognosis, followed by HER2, Luminal B, and Luminal A. 또한 Basal-like는 다른 서브타입들과는 구별되는 molecular characteristics가 있는데, 플랏에서도 보면 다른 서브타입들과는  distinct하게 그려지는걸 볼 수 있다. 
+
+raw gene expression 으로 tSNE를 그리면 이런 패턴을 관찰 할 수 없었고, 따라서 proposed method가 숨겨진 molecular properties를 잘 학습한다고 볼 수 있다. 
+
+### 4-5. Survival analysis
+
+Raw gene expression values 와 last graph convolution layer에서 dimension reduce된 feature map 두 가지 data에 대해 환자들을 2개의 그룹으로 클러스터링 하고 결과를 Kaplan Meier survival plot으로 그려보았다. 클러스터링은 Agglomerative hierarchical clustering with Ward’s criterion(어떤 objective function 에 맞게 hierarchical clustering - https://en.wikipedia.org/wiki/Hierarchical_clustering 하는 것.), 차원 축소는 tSNE를 사용하였다. 
+(그림 5)
+
+feature map 으로 클러스터링 한게 p-value smaller than 0.05로 잘 갈렸다. 
+
+## 5. Conclusion 
+
+hybrid approach of relation network and graph convolution neural network can learn thecomplex molecular mechanisms underlying breast cancer cells
