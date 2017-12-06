@@ -50,10 +50,10 @@ Deepmind의 최근 RN을 modify
 
 ### 3-1. Localized pattern representation by graph CNN
 
-Laplacian matrix를 가지고 (TODO : 전체적인 흐름 간단히 설명) Laplacian matrix L을 가지고 xp의 spectral localized pattern을 찾는데,
+Laplacian matrix L을 가지고 xp의 spectral localized pattern을 찾는데, 이것은 기존의 signal convolution theorem 을 spectral graph 영역의 convolution으로 확장하는 과정을 통해 가능해진다. 
 
 
-* Laplacian matrix L :  a matrix representation of a graph. The Laplacian matrix can be used to find many useful properties of a graph.
+* **Laplacian matrix L** :  a matrix representation of a graph. The Laplacian matrix can be used to find many useful properties of a graph.
     - L = D - A 
     - graph structure G(ex, bio network)
     - D = G의 weighted degree matrix
@@ -62,7 +62,7 @@ Laplacian matrix를 가지고 (TODO : 전체적인 흐름 간단히 설명) Lapl
     ![Laplacian Example](https://github.com/eunji6546/studying_ML/blob/master/Reviews/graph_CNN_RN/참조7.png) 
 
 
-    - 이 graph Laplacian L은 'graph shift operator'(@@) 처럼 쓰일 수 있어서 can represent diverse patterns of the graph in graph signal processing을 찾을 수 있다.
+    - 이 graph Laplacian L은 'graph shift operator' 처럼 쓰일 수 있어서 can represent diverse patterns of the graph in graph signal processing을 찾을 수 있다.
  
     - 기본적으로 L과 그래프 시그널 x(발현량)를 곱해 각 노드와 그 이웃들간의 signal 차이를 얻을 수 있다. 
 
@@ -127,7 +127,8 @@ Laplacian matrix를 가지고 (TODO : 전체적인 흐름 간단히 설명) Lapl
     3) 기존의 MLP의 f, g function과 다른 function 을 썼는데, g는 MLP with separated parameters for each of object pairs이고 f는 linear ensemble summation. 
  
    
-=> ![수식5](https://github.com/eunji6546/studying_ML/blob/master/Reviews/graph_CNN_RN/수식5.png) where εi,j is a learnable parameter that can be interpreted as an attention of each object pairs for the task, oi ∈ R^m is object embedding for each of graph nodes, and m is the number of convolution filter in the last graph convolution layer.
+=> ![수식5](https://github.com/eunji6546/studying_ML/blob/master/Reviews/graph_CNN_RN/수식5.png) 
+where εi,j is a learnable parameter that can be interpreted as an attention of each object pairs for the task, oi ∈ R^m is object embedding for each of graph nodes, and m is the number of convolution filter in the last graph convolution layer.
 
 
 ### 3-3. Merging graph convolution layer and relation network
