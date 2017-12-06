@@ -103,8 +103,6 @@ Laplacian matrix를 가지고 (TODO : 전체적인 흐름 간단히 설명) Lapl
           ![수식2-4](https://github.com/eunji6546/studying_ML/blob/master/Reviews/graph_CNN_RN/수식2-4.png) <br/>
 
 전체 filtering operation 이 O(K|E|)밖에 요구되지 않으며 fully differentiable이라 backpropagation algorithm 으로 러닝할 수 있다. 
-
-
     - Step 3 : Convolutional graph signal 을 pooling 한다.(by Graclus algorithm - Dhillon, Guan, and Kulis 2007). pooling strategy는 average pooling이 가장 잘 나왔다.
 
 ![CNN-pooling-ex](https://github.com/eunji6546/studying_ML/blob/master/Reviews/graph_CNN_RN/ahffk1.png) 
@@ -112,11 +110,8 @@ Laplacian matrix를 가지고 (TODO : 전체적인 흐름 간단히 설명) Lapl
 
 ### 3-2. Learning relation between graph entities using relation network
 
-기존의 RN은 
-![수식4](https://github.com/eunji6546/studying_ML/blob/master/Reviews/graph_CNN_RN/수식4.png) 
- 인풋이 오브젝트의 set으로 function f와 g로 구성된 MLP 
-![참조4](https://github.com/eunji6546/studying_ML/blob/master/Reviews/graph_CNN_RN/참조4.png)
-과 LSTM으로 만들어진 쿼리로 
+- 기존의 RN : 인풋이 오브젝트의 set과 LSTM으로 만들어진 쿼리로 function f와 g로 구성된 MLP 
+
 ![참조5](https://github.com/eunji6546/studying_ML/blob/master/Reviews/graph_CNN_RN/참조5.png)
 
 이 task에서 기존의 RN architecture를 쓰면, embedding query q도 없기 때문에 
@@ -129,18 +124,26 @@ Laplacian matrix를 가지고 (TODO : 전체적인 흐름 간단히 설명) Lapl
 
     1) edge weight를 내림차순 정렬하고 상위 k개의 엣지만 object pair로 사용하였다. 
     2) 그리고 그 엣지의 두 오브젝트 간의 relation은 g라는 함수로 inferred되었다. 
-    3) 기존의 MLP의 f, g function과 다른 function 을 썼는데, g는 separated parameters for each of object pairs이고 f는 linear ensemble summation. 
+    3) 기존의 MLP의 f, g function과 다른 function 을 썼는데, g는 MLP with separated parameters for each of object pairs이고 f는 linear ensemble summation. 
  
    
-=> (수식 5) where εi,j is a learnable parameter that can be interpreted as an attention of each object pairs for the task, oi ∈ R is object embedding for each of graph nodes, and m is the number of convolution filter in the last graph convolution layer.
+=> ![수식5](https://github.com/eunji6546/studying_ML/blob/master/Reviews/graph_CNN_RN/수식5.png) where εi,j is a learnable parameter that can be interpreted as an attention of each object pairs for the task, oi ∈ R^m is object embedding for each of graph nodes, and m is the number of convolution filter in the last graph convolution layer.
 
 
 ### 3-3. Merging graph convolution layer and relation network
 
-* Final output 
-(수식6) 
+* **Final output **
 
-* h(xi) is a composition of functions: graph convolution, pooling, and fully connected layer.
+![수식6](https://github.com/eunji6546/studying_ML/blob/master/Reviews/graph_CNN_RN/수식6.png)
+
+* **h(xi)** is a composition of functions: graph convolution, pooling, and fully connected layer.
+
+    
+
+    (그림2)![참조6](https://github.com/eunji6546/studying_ML/blob/master/Reviews/graph_CNN_RN/그림2.png)
+
+    (참조6)![참조6](https://github.com/eunji6546/studying_ML/blob/master/Reviews/graph_CNN_RN/참조6.png)
+
     1) input signal xi is normalized by batch normalization method 
     2) 1)을 거친 input signal is filtered by a graph convolution layer as defined in eq3. 
     3) process를 accelerate 하고 learning parameter를 regularize하기 위해 convoluted signal을 batch normalization method 를 통해 노말라이즈 한다. 
@@ -148,17 +151,20 @@ Laplacian matrix를 가지고 (TODO : 전체적인 흐름 간단히 설명) Lapl
     5) Average pooling을 적용한다. 
 
     2-5의 과정을 graph convolution layer라고 한다. 
-    graph convolution layer를 두 번 거친 후 final feature map 이 fully connected layer의 input이 되고, 이것의 output이 h의 output이다. 
-    (참조6)
+    graph convolution layer를 두 번 거친 후 final feature map 이 fully connected layer의 input이 되고, 이것의 output이 h의  최종 output이다. 
+    
 
-* Relation Network 
+* **Relation Network **
+
+    ![참조6-2](https://github.com/eunji6546/studying_ML/blob/master/Reviews/graph_CNN_RN/참조6-2.png)
     last graph convolution layer의 output is represented as feature maps that were directly input to the relation network. 
-    수식6 에서의 아웃풋과 classification label간의 cross-entropy 가 final objective function으로 쓰인다. 
+    ![참조6](https://github.com/eunji6546/studying_ML/blob/master/Reviews/graph_CNN_RN/참조6.png)
+ 에서의 아웃풋과 classification label간의 cross-entropy가 final objective function으로 쓰인다. 
     ( 파라미터 초기화에 Xavier initialization technique (Glorot and Bengio 2010),
     parameter optimization에 Adam (Kingma and Ba 2014) optimization, 
     그리고 트레이닝은 mini batch training 을 사용한다) 
 
-* Hyper parameters 
+* **Hyper parameters** 
 
     - Graph convolution layer : 각각 32개의 convolution filters. 첫번째 layer 의 K = 10, 두번째 레이어는 2. Pooling size 는 둘다 2. 
 
@@ -179,20 +185,22 @@ Laplacian matrix를 가지고 (TODO : 전체적인 흐름 간단히 설명) Lapl
 ### 4-2. Breast cancer subtype classification
 
 - Accuracy function : Y= real label, Yhat = predicted label, I is an indicator function. 
-    (수식7)
+  ![수식7](https://github.com/eunji6546/studying_ML/blob/master/Reviews/graph_CNN_RN/수식7.png)
 - CV : monte-carlo cross validation ( K fold 와 달리 test set/training set을 매 번 "randomly" 고르는 것) 
 - training:validation = 90:10  
 - The accuracies were averaged over data splits. (@@) 
 
 ### 4-3. Comparison of classification performance
-(표1) 
+
+![표1](https://github.com/eunji6546/studying_ML/blob/master/Reviews/graph_CNN_RN/표1.png) 
 
 - top 3 에서 learning 하는 동안 Peak Accuracy가 나왔다고 언급함 : 어떤 의미가 있는지 .. ???? (@@) 
 - 제일 낮은 GCNN + RN 과 proposed method와의 차이점은 수식 4(RN에서 모든 오브젝트 쌍을 고려한 것) 을 수식 5로 바꾸지 않았다는 점이다. 저자들은 이게 query가 없기 때문일 것으로 추측했고, 그래서 수식 5로 바꾼 접근이 성능 향상을 가져왔다고 생각했다. 
 
 ### 4-4. Consistency of tSNE visualization and PAM50 subtype prognosis
 
-last convolution feature map 에 대한 tSNE plot을 그려 learned representation 이 환자들의 biological characteristic 을 반영하는지 확인해보았다. (그림4) 
+last convolution feature map 에 대한 tSNE plot을 그려 learned representation 이 환자들의 biological characteristic 을 반영하는지 확인해보았다. 
+![그림4](https://github.com/eunji6546/studying_ML/blob/master/Reviews/graph_CNN_RN/그림4.png) 
 
 흥미로운 점은 이 플랏에 나타난 서브타입들의 순서가 보통 breast cancer의 예후의 안좋음 순서(?) 와 일치했다. It is a well-known fact in the breast cancer clinical domain that Basal-like subtype has the worst prognosis, followed by HER2, Luminal B, and Luminal A. 또한 Basal-like는 다른 서브타입들과는 구별되는 molecular characteristics가 있는데, 플랏에서도 보면 다른 서브타입들과는  distinct하게 그려지는걸 볼 수 있다. 
 
@@ -201,7 +209,7 @@ raw gene expression 으로 tSNE를 그리면 이런 패턴을 관찰 할 수 없
 ### 4-5. Survival analysis
 
 Raw gene expression values 와 last graph convolution layer에서 dimension reduce된 feature map 두 가지 data에 대해 환자들을 2개의 그룹으로 클러스터링 하고 결과를 Kaplan Meier survival plot으로 그려보았다. 클러스터링은 Agglomerative hierarchical clustering with Ward’s criterion(어떤 objective function 에 맞게 hierarchical clustering - https://en.wikipedia.org/wiki/Hierarchical_clustering 하는 것.), 차원 축소는 tSNE를 사용하였다. 
-(그림 5)
+![그림5](https://github.com/eunji6546/studying_ML/blob/master/Reviews/graph_CNN_RN/그림5.png)
 
 feature map 으로 클러스터링 한게 p-value smaller than 0.05로 잘 갈렸다. 
 
