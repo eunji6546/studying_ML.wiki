@@ -21,3 +21,6 @@ https://github.com/eunji6546/studying_ML/blob/master/Survival/BayesianOptimizati
     2-1. only PCA
     2-2. only AE
     2-3. Both 
+3. Bayesian 의 params 도 조절,, 시간도 재어보기 
+
+4. Objective function C-index로 써보기 
