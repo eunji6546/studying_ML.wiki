@@ -11,3 +11,13 @@ https://github.com/fmfn/BayesianOptimization
 -> 일단 c index가 아닌 regression 자체의 mse를 기준으로 bayesian optimization 돌렸다. 크게 하이퍼 파라미터의 범위를 정하고, 어느 간격으로 탐색할건지 정해주고, 이터레이션 만큼 확인 해보는 방식인 것 같은데, 파라미터들이 많다 보니 거기서 엉킨게, 에러 메세지에도 충분한 정보가 없어 엄청 헤메었다. 원인은 함수에 직접적으로 넣어야 하는 아규먼트가 아닌 cancer type, feature type이 문제였다 흑 ㅠㅠ 
 
 # Basic BO 
+https://github.com/eunji6546/studying_ML/blob/master/Survival/BayesianOptimization%20/train_bayesian.py
+
+## TODO 
+1. multi modal python files 
+    1-1. just concat --- maybe 150 samples 
+    1-2. RN pairs 
+2. PCA, AutoEncoder 적용 
+    2-1. only PCA
+    2-2. only AE
+    2-3. Both 
