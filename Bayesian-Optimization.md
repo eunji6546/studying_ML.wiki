@@ -14,13 +14,6 @@ https://github.com/fmfn/BayesianOptimization
 https://github.com/eunji6546/studying_ML/blob/master/Survival/BayesianOptimization%20/train_bayesian.py
 
 ## TODO 
-1. multi modal python files 
-    1-1. just concat --- maybe 150 samples 
-    1-2. RN pairs 
-2. PCA, AutoEncoder 적용 
-    2-1. only PCA
-    2-2. only AE
-    2-3. Both 
-3. Bayesian 의 params 도 조절,, 시간도 재어보기 
-
-4. Objective function C-index로 써보기 
+1. Mse custom function 
+2. Re run 1
+3. Finish RN code 
